@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="极速骰子 Web 与 H5 接入指南，包含游客观战、查桌、启动参数、事件、记录和联调验收。">
+<meta name="referrer" content="no-referrer">
+<title>极速骰子 Web / H5 SDK 接入文档</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--ink:#182635;--muted:#536678;--line:#dfe6ed;--green:#087562;--code:#101a2b}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.76 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}.wrap{width:min(980px,calc(100% - 40px));margin:auto}header{color:#fff;background:linear-gradient(128deg,#053a33,#087864 87%);padding:42px 0 46px}
+.brand,.links,.title,.platform,.actions,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand{color:#bff3df;font-size:14px;letter-spacing:.08em;font-weight:600}
+h1,h2,h3,p,ul,ol,pre{margin:0}h1{font-size:clamp(27px,4.6vw,38px);letter-spacing:-.025em;line-height:1.36;margin:14px 0 10px}header p{color:#e0f7ee}header .links{margin-top:24px}
+a{color:var(--green);text-underline-offset:4px}button,a.btn{font:inherit;font-size:14px;font-weight:600;color:var(--green);border:1px solid #b9d7d0;border-radius:8px;background:white;cursor:pointer;text-decoration:none;padding:8px 14px}button:hover,.btn:hover{background:#e0f6ef}header .btn{font-size:15px;padding:9px 16px}header .btn.alt{background:transparent;color:#fff;border-color:#b6e4d89e}header .btn.alt:hover{background:#ffffff15}
+main{padding:21px 0 44px}section,nav{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:17px;padding:25px 28px;box-shadow:0 6px 18px #16202a05}
+nav{font-size:15px;padding:14px 24px;gap:8px 23px}nav a{font-weight:550;text-decoration:none}nav a:hover{text-decoration:underline}
+h2{font-size:23px;line-height:1.4;margin-bottom:15px}h2 span{color:var(--green);font:600 16px/1.2 ui-monospace,monospace;margin-right:13px}h3{font-size:18px;margin:20px 0 8px}p+p,p+ol,ul+p,ol+p{margin-top:10px}
+ol,ul{padding-left:1.4em}li+li{margin-top:5px}aside{background:#edf8f4;border-left:3px solid #25977e;border-radius:0 9px 9px 0;padding:12px 16px;color:#204e46;margin-top:16px;font-size:15px}
+code,pre{font:14px/1.68 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}code{background:#edf4f4;color:#075f52;overflow-wrap:anywhere;padding:2px 5px;border-radius:4px}
+.block{background:var(--code);border-radius:11px;overflow:hidden;margin:12px 0 16px}.block:last-child{margin-bottom:0}.title{font-size:14px;color:#b8cadf;justify-content:space-between;padding:8px 15px;border-bottom:1px solid #ffffff21}.title button{padding:2px 11px;font-size:13px;background:#24344a;color:white;border-color:#41536b}
+pre{overflow:auto;padding:16px;color:#edf4ff;tab-size:2;white-space:pre}
+table{border-spacing:0;width:100%;text-align:left;overflow-wrap:anywhere;font-size:15px;margin:12px 0 10px}td,th{vertical-align:top;padding:10px 12px;border-bottom:1px solid #e7ecf1}th{background:#f3f6fa;color:#495d71}td:first-child{width:30%;font-weight:550}
+.platform{align-items:stretch;margin-bottom:15px}.platform article{flex:1 1 270px;background:#f5f8fc;border-radius:10px;border:1px solid var(--line);padding:16px}.platform h3{margin:0 0 7px}.platform p{font-size:15px}
+details{border-bottom:1px solid var(--line);padding:12px 0}details:last-child{border:0;padding-bottom:0}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin-top:6px}
+label{display:flex;align-items:flex-start;gap:10px;padding:5px 0}input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:6px 0 0;flex:none}.actions{margin-top:14px}output{color:var(--green);font-weight:600}footer{font-size:14px;justify-content:space-between;color:var(--muted);padding:6px}
+@media(max-width:620px){.wrap{width:calc(100% - 24px)}header{padding:28px 5px 30px}nav,section{padding:17px;margin-bottom:12px}nav{gap:7px 16px}main{padding-top:12px}h2{font-size:20px}td,th{font-size:14px;padding:8px 5px}td:first-child{width:34%}pre{font-size:13px;padding:12px}td code{font-size:13px;padding:0}.links{gap:9px}header .btn{padding:8px 12px;font-size:14px}}
+@media print{nav,.links,button{display:none}header{background:white;padding:12px 0}header,header p,.brand{color:var(--ink)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black}section,.block{background:white;box-shadow:none}h2,h3{break-after:avoid}details>p{display:block}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" width="31" height="31" role="img" aria-label="骰子"><g transform="rotate(-12 18 18)"><rect x="4" y="4" width="28" height="28" rx="7" fill="#f5fff9"/><g fill="#087562"><circle cx="12" cy="12" r="2.5"/><circle cx="24" cy="12" r="2.5"/><circle cx="12" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/></g><circle cx="18" cy="18" r="2.5" fill="#e06648"/></g></svg>COCOS GAME SDK　/　SPEED DICE</div>
+<h1>极速骰子 Web / H5 接入文档</h1>
+<p>电脑浏览器、手机浏览器与 App 内 WebView 共用一套 JavaScript SDK。先接入游客观战，再接入宿主登录和个人记录。</p>
+<div class="links"><a class="btn" href="#start">快速接入 ↓</a><a class="btn alt" href="#web">Web 电脑端</a><a class="btn alt" href="#h5">H5 手机端</a><button class="btn alt" id="download" hidden>下载接入示例 ↓</button></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="文档目录"><a href="#prepare">准备工作</a><a href="#tables">查桌选桌</a><a href="#start">启动游戏</a><a href="#session">会话参数</a><a href="#layout">双端布局</a><a href="#events">事件与控制</a><a href="#records">记录与结算</a><a href="#faq">常见问题</a><a href="#check">验收清单</a></nav>
+<section id="prepare"><h2><span>01</span>接入前准备</h2>
+<p>宿主页负责登录、查桌和提供容器。SDK 在容器里创建 iframe，游戏负责连接大厅、同步实时牌局和展示下注结果。</p>
+<table><thead><tr><th>需要准备</th><th>从哪里获取</th></tr></thead><tbody>
+<tr><td>SDK 脚本</td><td>使用与极速骰子游戏包一起交付的 <code>cocos_game_web.js</code>。加载完成后可调用 <code>window.CocosGameWeb.open</code>。</td></tr>
+<tr><td>游戏页地址</td><td>由部署方提供支持 <code>speed_dice</code> 的游戏入口。本示例采用同源部署，游戏页和宿主页的协议、域名、端口均一致。</td></tr>
+<tr><td>场景和桌号</td><td>宿主提供直播间或 IM 群标识。桌号从当前场景查桌结果中选择。</td></tr>
+<tr><td>登录态</td><td>游客省略身份。登录用户复用宿主的 Live UID、IM UID 和有效令牌。</td></tr>
+</tbody></table>
+<aside>本页只提供接入说明和示例代码。下载内容不含游戏资源、SDK 二进制包或测试账号。请从部署方获取配套脚本和地址，勿把文档地址作为 <code>gameUrl</code>。</aside>
+</section>
+<section id="tables"><h2><span>02</span>按场景查桌</h2>
+<p>宿主向已配置的大厅调用 <code>POST /api/lobby/table/by-scene</code>，提交 <code>sceneType</code> 和字符串类型的 <code>sceneId</code>。带前导零的群号要原样保留。</p>
+<div class="block"><div class="title"><span>JavaScript · 筛选当前场景的桌台</span></div><pre tabindex="0" id="tables-code">// result 为宿主收到的查桌响应。保留开放桌和暂停桌。
+function listDiceTables(result, sceneType, sceneId) {
+  if (result?.code !== 0 || (result.data != null &amp;&amp; !Array.isArray(result.data)))
+    throw Error('查桌失败，请重试');
+  return (result.data ?? []).filter(t =&gt;
+    t?.gameCode === 'speed_dice' &amp;&amp; t.sceneType === sceneType
+    &amp;&amp; t.sceneId === sceneId &amp;&amp; Number.isSafeInteger(t.tableId)
+    &amp;&amp; t.tableId &gt; 0 &amp;&amp; [1, 2].includes(t.tableStatus)
+  );
+}</pre></div>
+<ul><li><strong>没有桌</strong>　提示暂未开桌。示例宿主页在前台每 5 秒重查一次，切到后台暂停轮询。请求失败时单独提示连接异常。</li>
+<li><strong>只有一桌</strong>　用户未指定桌号时可自动选择。状态 1 表示开放，状态 2 表示暂停。实际能否下注还取决于当前局阶段和用户权限。</li>
+<li><strong>多张桌</strong>　展示桌号让用户选择。原来选择的桌消失时，提示重新选择，不要静默切到另一桌。</li></ul>
+</section>
+<section id="start"><h2><span>03</span>快速接入</h2>
+<h3>第一步　加载脚本并预留容器</h3><p>将示例中的脚本路径替换为实际部署位置。容器在启动时需要有可见的宽度和高度。</p>
+<div class="block"><div class="title"><span>HTML · 宿主页</span></div><pre tabindex="0" id="markup-code">&lt;div id="dice" style="width:100%;aspect-ratio:375/211;position:relative"&gt;&lt;/div&gt;
+&lt;script src="./sdk/cocos_game_web.js"&gt;&lt;/script&gt;</pre></div>
+<h3>第二步　封装打开、收起和退出</h3><p>下面的函数同时适用于两端。它使用真实大厅模式，并由宿主处理返回事件。下载示例后可直接复用查桌筛选和启动函数。</p>
+<div class="block"><div class="title"><span>JavaScript · 共用启动函数</span></div><pre tabindex="0" id="mount-code">// 宿主页应先加载与游戏包配套的 cocos_game_web.js。
+// 本例使用同源游戏页。gameBase 从宿主的受信任配置中读取。
+function mountSpeedDice({
+  container, gameBase, sceneType, sceneId, tableId,
+  identity, mobile, askLogin, notify, onClosed
+}) {
+  if (![1, 2].includes(sceneType) || typeof sceneId !== 'string'
+      || !/^\d{1,32}$/.test(sceneId)) throw Error('请检查场景');
+  if (!Number.isSafeInteger(tableId) || tableId &lt;= 0)
+    throw Error('请先选择有效的极速骰子桌');
+  const url = new URL(gameBase, location.origin);
+  if (url.origin !== location.origin || url.username || url.password)
+    throw Error('请使用同源游戏地址');
+  url.search = new URLSearchParams({ sceneType, sceneId });
+  url.hash = '';
+
+  const gameId = 'speed_dice';
+  const session = {
+    gameId, sceneType, sceneId, tableId,
+    launchContext: { version: 1, gameId, mode: 'real' },
+    deviceType: 'H5', clientVersion: '1.0.0'
+  };
+  // 游客省略身份。登录信息不完整时先重新登录。
+  if (identity != null) {
+    const { liveUserId, imUserId, liveToken } = identity;
+    if (![liveUserId, imUserId].every(n =&gt; Number.isSafeInteger(n) &amp;&amp; n &gt; 0)
+        || typeof liveToken !== 'string' || !liveToken.trim()
+        || /[\r\n]/.test(liveToken)) throw Error('登录凭据不完整');
+    Object.assign(session, { liveUserId, imUserId, liveToken });
+  }
+
+  const room = { version: 1, gameId, roomNo: String(tableId) };
+  let ready = false;
+  const game = window.CocosGameWeb.open({
+    container, session, gameUrl: url.href, gameTitle: '极速骰子',
+    deviceMode: mobile ? 'mobile' : 'desktop',
+    speedDiceLayout: mobile ? 'h5' : 'auto',
+    hostDialogs: mobile, hostNavigation: true,
+    onReady() { ready = true; notify('牌桌已就绪'); },
+    onError() { notify('进桌失败，请检查网络和桌台状态'); },
+    onSessionInvalid() { askLogin('expired'); },
+    onClose() { ready = false; onClosed(); },
+    onEvent(name, data = {}) {
+      if (name === 'auth.login_required') askLogin(data.action);
+      if (name === 'speed_dice.back_requested'
+          &amp;&amp; data.gameId === gameId &amp;&amp; data.version === 1
+          &amp;&amp; data.roomNo === room.roomNo) {
+        if (data.canClose === true) requestClose();
+        else notify('请等当前请求处理完再离开');
+      }
+      if (name === 'speed_dice.return_blocked')
+        notify('暂时无法离桌，请保留当前页面');
+    }
+  });
+
+  function requestClose() {
+    if (ready) game.sendEvent('speed_dice.request_close', room);
+    else game.close();
+  }
+
+  function setMini(mini) {
+    if (!ready || !mobile) return;
+    container.style.aspectRatio = mini ? '362 / 50' : '375 / 211';
+    container.inert = mini;
+    game.sendEvent('speed_dice.set_visible', { ...room, visible: !mini });
+    game.setMiniMode(mini, '#063c35');
+  }
+
+  return { game, requestClose, setMini };
+}</pre></div>
+<h3>第三步　传入当前场景</h3><p><code>env</code>、<code>room</code> 和 <code>host</code> 代表业务已有的环境配置、选中桌台和页面操作。示例以宽度选择布局，已有设备判断的宿主可直接传 <code>mobile</code>。</p>
+<div class="block"><div class="title"><span>JavaScript · 游客观战</span></div><pre tabindex="0" id="invoke-code">// env 和 room 由宿主提供。room.tableId 应来自上一步的筛选结果。
+const current = mountSpeedDice({
+  container: document.getElementById('dice'),
+  gameBase: env.diceGameBase,
+  sceneType: room.sceneType,
+  sceneId: room.sceneId,
+  tableId: room.tableId,
+  identity: undefined,  // 游客观战。登录后改传经校验的用户凭据。
+  mobile: matchMedia('(max-width: 768px)').matches,
+  askLogin: reason =&gt; host.showLogin(reason),
+  notify: message =&gt; host.showMessage(message),
+  onClosed: () =&gt; host.releaseGameView()
+});</pre></div>
+<aside>同一容器只挂载一个实例。登录成功或切换桌号时调用 <code>current.requestClose()</code>，等 <code>onClose</code> 释放原实例后再打开新桌。离桌被拦截时保留原会话。</aside>
+</section>
+<section id="session"><h2><span>04</span>会话参数与登录</h2>
+<table><thead><tr><th>session 字段</th><th>取值与约束</th></tr></thead><tbody>
+<tr><td><code>gameId</code></td><td>固定为 <code>speed_dice</code>，与启动上下文中的标识一致。</td></tr>
+<tr><td><code>launchContext</code></td><td><code>{ version: 1, gameId: 'speed_dice', mode: 'real' }</code>。这里的 1 是启动协议版本。</td></tr>
+<tr><td><code>sceneType</code> / <code>sceneId</code></td><td>1 为直播间，2 为 IM 群。示例接受 1 至 32 位数字字符串作为 ID。</td></tr>
+<tr><td><code>tableId</code></td><td>本例传当前场景里选中的桌号，类型为正整数。不要使用局号或订单号代替。</td></tr>
+<tr><td><code>liveUserId</code> / <code>imUserId</code></td><td>登录用户的两个正整数 ID，分别来自 Live 和 IM。</td></tr>
+<tr><td><code>liveToken</code></td><td>有效的 Live 登录令牌。通过会话传入，不放进 URL、埋点、错误日志或公开配置。</td></tr>
+<tr><td><code>deviceType</code> / <code>clientVersion</code></td><td>示例使用 H5 和 1.0.0。展示布局另由 <code>deviceMode</code> 控制。</td></tr>
+</tbody></table>
+<p>游客可以查看牌局。收到 <code>auth.login_required</code> 后由宿主展示登录窗口。登录成功后传入完整身份重新进桌，避免将未完成的登录当成游客登录。</p>
+<div class="block"><div class="title"><span>JavaScript · 登录后的身份参数</span></div><pre tabindex="0" id="auth-code">const identity = {
+  liveUserId: user.liveUserId,
+  imUserId: user.imUserId,
+  liveToken: user.liveToken
+};
+// 将 identity 作为 mountSpeedDice 的同名参数传入。</pre></div>
+</section>
+<section id="layout"><h2><span>05</span>Web 和 H5 的布局</h2>
+<div class="platform"><article id="web"><h3>Web 电脑端</h3><p>适合群聊中间的游戏区。桌面 Demo 在游戏区上方放置声音、记录与规则、全屏按钮。</p><p><code>deviceMode: 'desktop'</code><br><code>speedDiceLayout: 'auto'</code><br><code>hostDialogs: false</code></p></article>
+<article id="h5"><h3>H5 手机端</h3><p>适合手机浏览器和 WebView。使用紧凑骰台，保留桌内操作。收起时保留实例，展开后同步原桌。</p><p><code>deviceMode: 'mobile'</code><br><code>speedDiceLayout: 'h5'</code><br><code>hostDialogs: true</code></p></article></div>
+<h3>宿主自绘按钮</h3><p>宿主提供按钮时，在打开参数里将对应的 <code>showSoundButton</code>、<code>showRulesButton</code>、<code>showFullscreenButton</code> 设为 <code>false</code>。宿主处理返回时也可隐藏 <code>showBackButton</code>。</p>
+<div class="block"><div class="title"><span>JavaScript · 各按钮的点击处理示例</span></div><pre tabindex="0" id="controls-code">muteButton.onclick = () =&gt; current.game.setMuted(true);
+soundButton.onclick = () =&gt; current.game.setMuted(false);
+recordsButton.onclick = () =&gt; current.game.openRules();
+fullButton.onclick = () =&gt; {
+  if (host.isSignedIn()) current.game.setFullscreen(true);
+  else host.showLogin('fullscreen');
+};
+exitFullButton.onclick = () =&gt; current.game.setFullscreen(false);
+closeButton.onclick = () =&gt; current.requestClose();</pre></div>
+<h3>手机收起和展开</h3><p>收起前先退出全屏。将游戏容器调为 362:50，在容器外提供展开按钮。示例方法会同步显隐状态并禁用收起后的桌内交互。展开时恢复 375:211，等待最新状态后再操作。</p>
+<div class="block"><div class="title"><span>JavaScript · 手机端</span></div><pre tabindex="0" id="mini-code">collapseButton.onclick = () =&gt; {
+  current.game.setFullscreen(false);
+  current.setMini(true);
+};
+expandButton.onclick = () =&gt; current.setMini(false);</pre></div>
+</section>
+<section id="events"><h2><span>06</span>生命周期与事件</h2>
+<p>启动时通过 <code>onReady</code> 判断游戏就绪。游戏通用事件从 <code>onEvent(name, data)</code> 接收，按钮、登录和离桌分别处理。</p>
+<table><thead><tr><th>回调或事件</th><th>宿主处理</th></tr></thead><tbody>
+<tr><td><code>onReady</code> / <code>onError</code></td><td>就绪后开放控制按钮。进桌失败时保留错误提示，检查游戏包、桌号和网络。</td></tr>
+<tr><td><code>onMutedChange</code> / <code>onFullscreenChange</code></td><td>以回调返回的布尔值同步静音和全屏图标。</td></tr>
+<tr><td><code>auth.login_required</code></td><td>引导游客登录。不要在登录完成后自动补发之前的操作。</td></tr>
+<tr><td><code>speed_dice.state</code></td><td>校验协议版本、游戏标识和 <code>snapshot.room.roomNo</code>，只更新当前桌。没有快照时保留加载或错误提示。</td></tr>
+<tr><td><code>speed_dice.back_requested</code></td><td>启用 <code>hostNavigation</code> 后接收。允许关闭时发 <code>speed_dice.request_close</code>，由游戏再次检查订单状态。</td></tr>
+<tr><td><code>speed_dice.return_blocked</code></td><td>保留当前游戏实例，提示稍后再试。不要直接移除 iframe。</td></tr>
+<tr><td><code>onClose</code></td><td>释放宿主引用、计时器和监听器。若要切换身份或桌号，在此之后启动新实例。</td></tr>
+<tr><td><code>onSessionInvalid</code></td><td>清理失效凭据，重新登录后查询可用桌台。</td></tr>
+</tbody></table>
+</section>
+<section id="records"><h2><span>07</span>实时数据与个人记录</h2>
+<p>游戏负责查快照、提交订单和同步结算。宿主负责展示入口与登录状态。以下路径相对于大厅的 <code>/api/lobby/</code>，无需宿主为游戏内操作重复发请求。</p>
+<table><thead><tr><th>接口</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>table/snapshot</code></td><td>根据当前局快照显示可用玩法、赔率、筹码和局状态。不把某局的按钮数量当作长期配置。</td></tr>
+<tr><td><code>bet</code> / <code>round/mine</code></td><td>游戏提交并核实本人当局订单。遇到超时，先核对原请求，宿主不要重复提交。</td></tr>
+<tr><td><code>wallet/balance</code></td><td>以服务端余额为准。单位为 cent 且余额已知时，金额除以 100 展示。余额未知时显示占位符。</td></tr>
+<tr><td><code>bet/table/mine</code></td><td>本桌记录，按桌号查本人注单和结算明细。</td></tr>
+<tr><td><code>bet/history</code></td><td>跨桌历史，按游戏和日期范围查询，可按局筛选。</td></tr>
+<tr><td><code>bet/scene/mine</code></td><td>当前场景的本人记录，以场景类型和场景 ID 为准。</td></tr>
+</tbody></table>
+<aside>当 <code>pending</code> 或 <code>actionUnknown</code> 为真时，等待核实原请求。退出界面不会撤销已受理的订单，最终结果以服务器为准。</aside>
+</section>
+<section id="faq"><h2><span>08</span>常见问题</h2>
+<details open><summary>脚本加载了，为什么还看不到桌面？</summary><p>先核对容器是否有宽高，再确认游戏地址指向支持极速骰子的入口。检查游戏包是否允许当前宿主嵌入，以及大厅和 WebSocket 是否可达。脚本加载完成后仍需等待 onReady。</p></details>
+<details><summary>为什么查不到桌？</summary><p>检查场景类型、群号前导零和游戏标识。请求成功但过滤后没有桌时等待开桌。网络异常或返回错误码时单独处理请求失败。</p></details>
+<details><summary>登录后还在游客模式怎么办？</summary><p>检查两个用户 ID 和令牌是否完整，确认原游客实例已关闭。重新查桌，并把当前身份放入新会话。登录态失效时清理旧值。</p></details>
+<details><summary>手机切到后台后倒计时不准怎么办？</summary><p>恢复页面时保留原会话，等待最新快照和服务器时间。不要用本机定时器自行推算开奖结果或修改钱包。</p></details>
+<details><summary>桌面和手机需要维护两套 SDK 吗？</summary><p>两端使用同一个脚本，通过 deviceMode 和 speedDiceLayout 控制布局。功能升级时应验证脚本和游戏资源是否配套。</p></details>
+</section>
+<section id="check"><h2><span>09</span>上线验收清单</h2>
+<div id="items">
+<label><input type="checkbox">两端都能加载游戏，容器在旋转、缩放和全屏恢复时不遮挡操作区。</label>
+<label><input type="checkbox">无桌、单桌、多桌、暂停桌和请求失败均有明确提示。</label>
+<label><input type="checkbox">游客只能观战。登录、切换账号和令牌过期后不残留旧用户数据。</label>
+<label><input type="checkbox">手机收起和展开沿用原会话，重新显示时同步当前局。</label>
+<label><input type="checkbox">玩法与筹码跟随快照，封盘后不会继续接受操作。</label>
+<label><input type="checkbox">断网重连后核对原订单。本桌记录、历史记录和结算金额一致。</label>
+<label><input type="checkbox">关闭被拦截时保留页面。关闭完成后没有重复 iframe 或监听器。</label>
+<label><input type="checkbox">页面、URL、日志和公开代码中均不含真实登录凭据。</label>
+</div>
+<div class="actions" id="progress" hidden><output aria-live="polite"></output><button id="reset">重置清单</button></div>
+</section>
+<footer><span>极速骰子 · Web / H5　更新于 2026-12-18</span><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+for (const pre of document.querySelectorAll('pre')) {
+  const button = document.createElement('button');
+  button.textContent = '复制代码';
+  pre.previousElementSibling.append(button);
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = '已复制';
+    } catch {
+      const selection = getSelection();
+      selection.removeAllRanges();
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      selection.addRange(range);
+      button.textContent = '已选中，请手动复制';
+    }
+    setTimeout(() => { button.textContent = '复制代码'; }, 2300);
+  };
+}
+const download = byId('download');
+download.hidden = false;
+download.onclick = () => {
+  const code = ['tables-code', 'mount-code'].map(id => byId(id).textContent).join('\n\n');
+  const payload = code + '\n\nexport { listDiceTables, mountSpeedDice };\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([payload], {type: 'text/javascript;charset=utf-8'}));
+  a.download = 'speed-dice-integration.mjs';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+const boxes = Array.from(document.querySelectorAll('#items input'));
+const update = () => document.querySelector('output').textContent =
+  '已检查 ' + boxes.filter(box => box.checked).length + ' / ' + boxes.length + ' 项';
+byId('progress').hidden = false;
+byId('items').onchange = update;
+byId('reset').onclick = () => { boxes.forEach(box => { box.checked = false; }); update(); };
+update();
+</script>
+</body>
+</html>
